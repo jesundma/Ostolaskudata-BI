@@ -1,0 +1,8 @@
+expression LahteenTyyppi = "Paikallinen" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	annotation PBI_ResultType = Text
+
+expression TiedostonPolku = "C:\Ostolaskut\ostolaskutiedot-2025.xlsx" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	annotation PBI_ResultType = Text
+
+expression VerkkoOsoite = "https://example.com/ostolaskutiedot-2025.xlsx" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	annotation PBI_ResultType = Text

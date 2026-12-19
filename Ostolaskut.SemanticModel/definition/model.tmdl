@@ -1,0 +1,8 @@
+model Model
+	culture: fi-FI
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: fi-FI
+
+annotation PBI_QueryOrder = ["LahteenTyyppi","TiedostonPolku","VerkkoOsoite","Ostolaskut"]
+
+ref table Ostolaskut

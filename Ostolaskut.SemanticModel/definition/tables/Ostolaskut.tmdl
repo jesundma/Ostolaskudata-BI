@@ -1,0 +1,112 @@
+table Ostolaskut
+
+	measure 'Ostot yhteensä' = SUM(Ostolaskut[Summa])
+		formatString: #,##0.00 "€";-#,##0.00 "€";#,##0.00 "€"
+
+	measure 'Aineiston rivit' = COUNTROWS(Ostolaskut)
+		formatString: #,##0
+
+	measure 'Toimittajien nimet' = DISTINCTCOUNTNOBLANK(Ostolaskut[Reskontranro(T)])
+		formatString: #,##0
+
+	column 'Laskun nro'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Laskun nro
+
+	column 'Organisaation nimi(T)'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Organisaation nimi(T)
+
+	column 'Toimiala(T)'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Toimiala(T)
+
+	column Toimiala
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Toimiala
+
+	column 'Tapaht.pvm'
+		dataType: dateTime
+		formatString: Short Date
+		summarizeBy: none
+		sourceColumn: Tapaht.pvm
+
+	column Tili
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Tili
+
+	column 'Tili(T)'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Tili(T)
+
+	column 'Y-tunnus'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Y-tunnus
+
+	column 'Reskontranro(T)'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Reskontranro(T)
+
+	column Tapahtumanumero
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Tapahtumanumero
+
+	column Summa
+		dataType: decimal
+		formatString: #,##0.00 "€";-#,##0.00 "€";#,##0.00 "€"
+		summarizeBy: sum
+		sourceColumn: Summa
+
+	column Palveluluokka
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Palveluluokka
+
+	column 'Palveluluokka(T)'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Palveluluokka(T)
+
+	column Vastapuoli
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Vastapuoli
+
+	column Kuukausi
+		dataType: dateTime
+		formatString: yyyy-MM
+		summarizeBy: none
+		sourceColumn: Kuukausi
+
+	partition Ostolaskut = m
+		mode: import
+		source =
+				let
+				    Lahde =
+				        if LahteenTyyppi = "Paikallinen" then
+				            File.Contents(TiedostonPolku)
+				        else if LahteenTyyppi = "Verkko" then
+				            Web.Contents(VerkkoOsoite)
+				        else
+				            error "LahteenTyyppi-parametrin arvon on oltava Paikallinen tai Verkko.",
+				    Tyokirja = Excel.Workbook(Lahde, null, true),
+				    Taulukko = Tyokirja{[Item="Ostolaskudata 2025", Kind="Sheet"]}[Data],
+				    Otsikot = Table.PromoteHeaders(Taulukko, [PromoteAllScalars=true]),
+				    Sarakkeet = Table.SelectColumns(Otsikot, {"Laskun nro", "Organisaation nimi(T)", "Toimiala(T)", "Toimiala", "Tapaht.pvm", "Tili", "Tili(T)", "Y-tunnus", "Reskontranro(T)", "Tapahtumanumero", "Summa", "Palveluluokka", "Palveluluokka(T)", "Vastapuoli"}),
+				    Tyypit = Table.TransformColumnTypes(Sarakkeet, {{"Laskun nro", type text}, {"Organisaation nimi(T)", type text}, {"Toimiala(T)", type text}, {"Toimiala", type text}, {"Tapaht.pvm", type date}, {"Tili", type text}, {"Tili(T)", type text}, {"Y-tunnus", type text}, {"Reskontranro(T)", type text}, {"Tapahtumanumero", type text}, {"Summa", type number}, {"Palveluluokka", type text}, {"Palveluluokka(T)", type text}, {"Vastapuoli", type text}}, "fi-FI"),
+				    Kuukausi = Table.AddColumn(Tyypit, "Kuukausi", each if [#"Tapaht.pvm"] = null then null else Date.StartOfMonth([#"Tapaht.pvm"]), type date)
+				in
+				    Kuukausi
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table

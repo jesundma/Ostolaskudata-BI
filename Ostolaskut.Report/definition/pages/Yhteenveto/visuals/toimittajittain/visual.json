@@ -1,0 +1,15 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.1.0/schema.json",
+  "name": "toimittajittain",
+  "position": { "x": 650, "y": 195, "z": 6, "width": 610, "height": 240 },
+  "visual": {
+    "visualType": "clusteredBarChart",
+    "query": {
+      "queryState": {
+        "Category": { "projections": [{ "field": { "Column": { "Expression": { "SourceRef": { "Entity": "Ostolaskut" } }, "Property": "Reskontranro(T)" } }, "queryRef": "Ostolaskut.Reskontranro(T)", "active": true }] },
+        "Y": { "projections": [{ "field": { "Measure": { "Expression": { "SourceRef": { "Entity": "Ostolaskut" } }, "Property": "Ostot yhteensä" } }, "queryRef": "Ostolaskut.Ostot yhteensä" }] }
+      },
+      "sortDefinition": { "sort": [{ "field": { "Measure": { "Expression": { "SourceRef": { "Entity": "Ostolaskut" } }, "Property": "Ostot yhteensä" } }, "direction": "Descending" }], "isDefaultSort": false }
+    }
+  }
+}

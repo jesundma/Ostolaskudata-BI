@@ -1,0 +1,9 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.1.0/schema.json",
+  "name": "toimialasuodatin",
+  "position": { "x": 910, "y": 70, "z": 4, "width": 350, "height": 110 },
+  "visual": {
+    "visualType": "slicer",
+    "query": { "queryState": { "Values": { "projections": [{ "field": { "Column": { "Expression": { "SourceRef": { "Entity": "Ostolaskut" } }, "Property": "Toimiala(T)" } }, "queryRef": "Ostolaskut.Toimiala(T)", "active": true }] } } }
+  }
+}
